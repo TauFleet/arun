@@ -56,8 +56,9 @@ carries the call say it is; each request is checked as from a client the backend
 an agent's name and a run's id given, a project absolute, before the `Backend` gets it.
 `descriptors()` gives the schema with its comments, for a backend that registers it where they are
 read, such as fleet's gateway, which makes a client of it for each box. `agentMessage` and
-`agentJson` turn a description into an `Agent` and back, for a backend that serves the services
-otherwise.
+`agentJson` turn a description into its message and back, and `stateOf` and `statusJson` a
+status, the way back as JSON to check, for a backend that serves the services otherwise, or a
+gateway that carries them on.
 
 ## Transports
 

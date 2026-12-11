@@ -6,7 +6,7 @@
  * that registers it.
  */
 export {createRpcAdaptor, type RpcOptions} from './adaptor.js';
-export {agentMessage, agentJson} from './convert.js';
+export {agentJson, agentMessage, stateOf, statusJson} from './convert.js';
 export {type Backend, routes} from './routes.js';
 export {type RpcPlace, rpcTransport} from './transport.js';
 export {Agents} from '../gen/arun/v1/agents_pb.js';
