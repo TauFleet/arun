@@ -42,12 +42,21 @@ export function readAgent(json: unknown): Agent {
       ? `the agent ${json.name}`
       : 'an agent';
   try {
-    return declare(json).agent;
+    return checkAgent(json);
   } catch (error) {
     throw new TypeError(
       `the description of ${label} breaks the spec: ${messageOf(error)}`,
     );
   }
+}
+
+/**
+ * `json` as an agent's description, read and checked as {@link readAgent}
+ * reads it, its first problem thrown bare, for a caller that names the
+ * description its own way, such as by the file it is read from.
+ */
+export function checkAgent(json: unknown): Agent {
+  return declare(json).agent;
 }
 
 /**

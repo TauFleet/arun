@@ -3,19 +3,18 @@
 arun runs agents as a service. The **runtime** this spec speaks of is two parts, in two places:
 
 ```
- caller ──► client: the arun command, or the client SDK ═══ wire ═══► backend: runs its agents
+ caller ──► client: a command, or an SDK ═══ wire ═══► backend: runs its agents
             its adaptor asks, packs, carries, unpacks
 ```
 
-- The **client** runs where the caller is: the `arun` command, or the client SDK (see
-  [Client](client.md)). It asks a backend for its agents' descriptions, reads and checks a call
-  against one, and the caller's paths, and hands the run to one of its **adaptors**, each the part
-  of the client that talks to one backend, chosen by name among those the client is given. An
-  adaptor packages the files, carries them, and puts the outputs at the caller's paths. The
-  adaptors built in are the **rpc** adaptor, whose backend serves `arun.v1` over Connect (see
-  [The rpc adaptor](rpc.md)), the **fleet** adaptor, the rpc adaptor to fleet's service `arun`, and
-  the **loopback** adaptor, whose backend is its own, in the client's process, running agents
-  given to it as functions.
+- The **client** runs where the caller is: a command, or an SDK, such as a program's. It asks a
+  backend for its agents' descriptions, reads and checks a call against one, and the caller's
+  paths, with `@sleepymug/arun`, and hands the run to one of its **adaptors**, each the part of the
+  client that talks to one backend, which `@sleepymug/arun/adaptor` defines. An adaptor packages
+  the files, carries them, and puts the outputs at the caller's paths. arun has two: the **rpc**
+  adaptor, whose backend serves `arun.v1` over Connect (see [The rpc adaptor](rpc.md)), and the
+  **loopback** adaptor, whose backend is its own, in the client's process, running agents given to
+  it as functions, for tests.
 - The **backend** runs the agents. Which agents it runs, how it makes them, and where and how each
   runs, the model, its tools and its isolation, are the backend's. A backend may be in front of
   others, as a gateway that lists the agents of several, and carries each run to the one that runs
@@ -136,16 +135,15 @@ interface Adaptor {
 - **Runs.** The adaptor gives every run its backend knows, until it is released, each listed.
 
 These are the whole contract of a run, of an adaptor and of the backend behind it: none of them
-waits for the run. **Finish** is not among them: it is the client's verb, in the SDK and the `arun`
-command, which asks the run's status until it has ended, pausing between, each pause longer than
-the last, then asks for its result. So an adaptor and a backend never see a finish, nor what the
-client makes of these, such as its `run`, which starts a run, finishes it and releases it.
+waits for the run. **Finish** is not among them: it is a client's verb, if it has one, which asks
+the run's status until it has ended, pausing between, each pause longer than the last, then asks
+for its result. So an adaptor and a backend never see a finish, nor what a client makes of these,
+such as a run that it starts, finishes and releases.
 
-The client keeps nothing of a run but in the run it gives, which holds the targets its call gave:
-a run's id, `<adaptor>:<the adaptor's id>`, is all another process needs to finish or release it,
-given the targets, as the `arun` command's `finish` is (see [Later results](calls.md#later-results)).
-Runs nest: an agent that calls an agent, through the `arun` command or the SDK, is the caller of
-that run, if its backend gives it a client; the backend can make it as a client does.
+A run's id, with the adaptor it came from, is all another process needs to finish or release it,
+given the targets (see [Later results](calls.md#later-results)). Runs nest: an agent that calls an
+agent is the caller of that run, if its backend gives it a client; the backend can make it as a
+client does.
 
 Which agents and runs a caller reaches, and so which a backend lists, is the backend's, as it
 learns who calls from what carries the call, never from the call itself (see
@@ -202,17 +200,15 @@ it uses as arguments, never loading it by name:
 
 | Module | What it is | What it uses |
 |---|---|---|
-| `api` (`@sleepymug/arun/api`) | arun's API as JSON and paths: reading and checking a description, a call and its paths, the placeholders, the envelope, the job, the targets, the report, a status and a trace | nothing |
-| `client` (`@sleepymug/arun`) | The client SDK, and the `Adaptor` it takes | `api` |
+| `api` (`@sleepymug/arun`) | arun's API as JSON and paths: reading and checking a description, a call and its paths, the placeholders, the envelope, the job, the targets, the report, a status and a trace | nothing |
+| `adaptor` (`@sleepymug/arun/adaptor`) | The `Adaptor`, which a client takes, and an adaptor implements | `api` |
 | `backend` (`@sleepymug/arun/backend`) | What a backend needs to check what it is sent, and what it sends back | `api` |
 | `transfer` (`@sleepymug/arun/transfer`) | Contents, and delivery, for adaptors and backends | `api` |
 | `wire-tar` (`@sleepymug/arun/wire-tar`) | Calls and results as tar archives, and the tar codec | `api`, `transfer` |
-| `adaptors` (`@sleepymug/arun/adaptors`) | The loopback adaptor | any of the above |
-| `rpc` (`@sleepymug/arun/rpc`) | The rpc adaptor, its transport, the fleet adaptor, the routes for a backend, and `arun.v1`, generated | any of the above |
-| `setup` (`@sleepymug/arun`) | The default client, which puts the client and its adaptors together as the environment and the config file say | `api`, `client`, `adaptors`, `rpc` |
-| `cli` | The `arun` command, on the default client | `api`, `client`, `setup` |
+| `loopback` (`@sleepymug/arun/loopback`) | The loopback adaptor | any of the above |
+| `rpc` (`@sleepymug/arun/rpc`) | The rpc adaptor, its transport, the routes for a backend, and `arun.v1`, generated | any of the above |
 
-Neither the client nor the backend's helpers know how files move.
+Neither the API, the `Adaptor` nor the backend's helpers know how files move.
 
 ## Open
 

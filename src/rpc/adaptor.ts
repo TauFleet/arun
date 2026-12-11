@@ -5,7 +5,7 @@ import {readAgent} from '../api/agent.js';
 import {readStatus, readTrace} from '../api/forms.js';
 import type {Agent, ListedRun} from '../api/model.js';
 import {messageOf} from '../api/util.js';
-import type {Adaptor} from '../client/adaptor.js';
+import type {Adaptor} from '../adaptor/adaptor.js';
 import {packCall, unpackResult} from '../wire-tar/archive.js';
 import {type Agent as AgentMessage, Agents} from '../gen/arun/v1/agents_pb.js';
 import {Runs, SubmitRequestSchema} from '../gen/arun/v1/runs_pb.js';

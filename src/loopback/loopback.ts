@@ -18,7 +18,7 @@ import {
   type Placed,
   placesUnder,
 } from '../backend/backend.js';
-import type {Adaptor} from '../client/adaptor.js';
+import type {Adaptor} from '../adaptor/adaptor.js';
 import {removeAll} from '../transfer/deliver.js';
 import {
   packCall,

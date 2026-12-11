@@ -15,19 +15,6 @@ export interface RpcPlace {
 }
 
 /**
- * Where the rpc adaptor's backend is, as `$ARUN_RPC_SOCKET` and
- * `$ARUN_RPC_PATH` name it; undefined when the socket is unset or blank.
- */
-export function defaultRpcPlace(
-  env: {readonly [name: string]: string | undefined} = process.env,
-): RpcPlace | undefined {
-  const socket = env.ARUN_RPC_SOCKET ?? '';
-  if (socket.trim() === '') return undefined;
-  const path = env.ARUN_RPC_PATH ?? '';
-  return path.trim() === '' ? {socket} : {socket, path};
-}
-
-/**
  * Calls to a backend at `place`: Connect's protocol, in protobuf's binary form,
  * over one HTTP/2 connection to the socket, made as a call needs it, which
  * keeps no process alive once its calls are done.

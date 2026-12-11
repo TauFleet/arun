@@ -12,7 +12,6 @@ caller is, lists and describes a backend's agents, checks a call of one against 
 and the caller's paths, and hands the run to an **adaptor**, which carries it to the backend, and
 puts what comes back at the caller's paths (see [Protocol](protocol.md)).
 
-[ARUN.md](../../ARUN.md) introduces calling agents in brief, for a model, and
 [VOCAB.md](../VOCAB.md) names what this spec speaks of. This spec is the reference:
 
 - An agent:
@@ -26,7 +25,6 @@ puts what comes back at the caller's paths (see [Protocol](protocol.md)).
 - The runtime:
   - [Protocol](protocol.md): the client, its adaptors, and the backend; what is modelled between
     them, a run's life, its trace, and the modules of `@sleepymug/arun`.
-  - [Client](client.md): the client SDK, its adaptors, and the `arun` command.
   - [Backend](backend.md): what a backend needs to check what it is sent, and what it sends back.
   - [The rpc adaptor](rpc.md): agents of a backend that serves `arun.v1` over Connect, and the
     transports that carry its calls.

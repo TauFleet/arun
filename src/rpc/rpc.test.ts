@@ -19,17 +19,15 @@ import {
 } from '@connectrpc/connect';
 import {connectNodeAdapter} from '@connectrpc/connect-node';
 import type {Agent, ListedRun, Status, Trace} from '../api/model.js';
-import type {Adaptor} from '../client/adaptor.js';
-import {createClient} from '../client/client.js';
+import type {Adaptor} from '../adaptor/adaptor.js';
 import {type Kind, Mode} from '../gen/arun/v1/agents_pb.js';
 import {packResult} from '../wire-tar/archive.js';
+import {drive} from './drive.test.util.js';
 import {FAKE_TRACE, FakeBackend} from './fake-backend.test.util.js';
 import {
   Agents,
   type Backend,
-  createFleetAdaptor,
   createRpcAdaptor,
-  defaultRpcPlace,
   routes,
   Runs,
   rpcTransport,
@@ -143,7 +141,7 @@ function rpc(transport: Transport, project?: string): Adaptor {
 }
 
 function clientOf(transport: Transport, project?: string) {
-  return createClient({adaptors: {rpc: rpc(transport, project)}});
+  return drive(rpc(transport, project));
 }
 
 /** Whether `error` is the backend's refusal, `message`, with its `code`. */
@@ -167,12 +165,12 @@ for (const [name, transport] of [
   test(`a run goes to the backend ${name}, and its outputs come back to the caller's paths`, async () => {
     const caller = home(`home-${name.replaceAll(/\W+/gu, '-')}`);
     const backend = writer();
-    const client = clientOf(await transport(backend), caller);
-    assert.deepEqual(await client.agents(), [GREET]);
-    assert.deepEqual(await client.describe('greet'), GREET);
-    const run = await client.start('greet', CALL, {cwd: caller});
-    assert.match(run.id, /^rpc:session-[0-9a-f-]+$/u);
-    const id = run.id.slice('rpc:'.length);
+    const adaptor = rpc(await transport(backend), caller);
+    assert.deepEqual(await adaptor.agents(), [GREET]);
+    assert.deepEqual(await adaptor.describe('greet'), GREET);
+    const run = await drive(adaptor).start('greet', CALL, {cwd: caller});
+    const {id} = run;
+    assert.match(id, /^session-[0-9a-f-]+$/u);
     // The backend is told which agent runs, and where its caller is; never the
     // caller's paths.
     assert.deepEqual(backend.submitted, [{agent: 'greet', project: caller}]);
@@ -197,46 +195,15 @@ for (const [name, transport] of [
         {type: 'ended', ok: true, text: 'Wrote 1.'},
       ],
     });
-    assert.deepEqual(await client.runs(), [
-      {
-        id: run.id,
-        agent: 'greet',
-        status: {state: 'ended', result: 1, ok: true},
-      },
+    assert.deepEqual(await adaptor.runs(), [
+      {id, agent: 'greet', status: {state: 'ended', result: 1, ok: true}},
     ]);
     await run.release();
     assert.deepEqual(backend.released, [id]);
-    assert.deepEqual(await client.runs(), []);
+    assert.deepEqual(await adaptor.runs(), []);
     await assert.rejects(run.finish(), refused(`no run ${id}`, Code.NotFound));
   });
 }
-
-test('the fleet adaptor reaches the backend as fleet\'s service "arun"', async () => {
-  const caller = home('home-fleet');
-  const backend = writer();
-  const {socket} = await listening(backend, '/services/arun');
-  const before = process.env.FLEET_SERVICES_SOCKET;
-  process.env.FLEET_SERVICES_SOCKET = socket;
-  after(() => {
-    if (before === undefined) {
-      delete process.env.FLEET_SERVICES_SOCKET;
-    } else {
-      process.env.FLEET_SERVICES_SOCKET = before;
-    }
-  });
-  const client = createClient({
-    adaptors: {fleet: createFleetAdaptor({project: caller})},
-  });
-  assert.deepEqual(await client.agents(), [GREET]);
-  const result = await client.run('greet', CALL, {cwd: caller});
-  assert.deepEqual(result, {result: 1, ok: true, text: 'Wrote 1.'});
-  assert.equal(
-    readFileSync(path.join(caller, 'card.txt'), 'utf8'),
-    'Hello, Ana, warmly. (1)\n',
-  );
-  assert.deepEqual(backend.submitted, [{agent: 'greet', project: caller}]);
-  assert.equal(backend.released.length, 1);
-});
 
 test("agents' descriptions cross the wire as the backend gives them, each file in its order", async () => {
   const every: Agent = {
@@ -258,7 +225,7 @@ test("agents' descriptions cross the wire as the backend gives them, each file i
     },
   };
   const bare: Agent = {name: 'bare', files: {}};
-  const client = clientOf(
+  const adaptor = rpc(
     loopback(
       new FakeBackend(
         [GREET, every, bare].map(agent => ({
@@ -268,13 +235,13 @@ test("agents' descriptions cross the wire as the backend gives them, each file i
       ),
     ),
   );
-  assert.deepEqual(await client.agents(), [bare, every, GREET]);
-  const described = await client.describe('every.kind_1');
+  assert.deepEqual(await adaptor.agents(), [bare, every, GREET]);
+  const described = await adaptor.describe('every.kind_1');
   assert.deepEqual(described, every);
   assert.deepEqual(Object.keys(described.files), ['d', 'a', 'b', 'c']);
-  assert.deepEqual(await client.describe('bare'), bare);
+  assert.deepEqual(await adaptor.describe('bare'), bare);
   await assert.rejects(
-    client.describe('nope'),
+    adaptor.describe('nope'),
     refused('no agent nope', Code.NotFound),
   );
 });
@@ -622,7 +589,7 @@ test("a run's status, trace and listing are checked as from a backend the adapto
   );
 
   const listing = (runs: readonly ListedRun[]) =>
-    clientOf(loopback(answering({runs: async () => runs}))).runs();
+    rpc(loopback(answering({runs: async () => runs}))).runs();
   const running: Status = {state: 'running'};
   await assert.rejects(
     listing([{id: '', agent: 'greet', status: running}]),
@@ -652,9 +619,9 @@ test("a run's status, trace and listing are checked as from a backend the adapto
       },
     ]),
     [
-      {id: 'rpc:session-1', agent: 'greet', status: running},
+      {id: 'session-1', agent: 'greet', status: running},
       {
-        id: 'rpc:session-2',
+        id: 'session-2',
         agent: 'greet',
         status: {state: 'ended', result: 2, ok: false, failure: 'no'},
       },
@@ -682,18 +649,15 @@ test('a run is running until it ended, with no result, and its trace is what its
   const backend = writer();
   let open = (): void => {};
   backend.gate = new Promise(resolve => (open = resolve));
-  const client = clientOf(await serving(backend));
-  const run = await client.start('greet', CALL, {cwd: caller});
+  const adaptor = rpc(await serving(backend));
+  const run = await drive(adaptor).start('greet', CALL, {cwd: caller});
   assert.deepEqual(await run.status(), {state: 'running'});
-  assert.deepEqual(await client.runs(), [
+  assert.deepEqual(await adaptor.runs(), [
     {id: run.id, agent: 'greet', status: {state: 'running'}},
   ]);
   await assert.rejects(
     run.result(),
-    refused(
-      `${run.id.slice('rpc:'.length)} has no result yet`,
-      Code.FailedPrecondition,
-    ),
+    refused(`${run.id} has no result yet`, Code.FailedPrecondition),
   );
   assert.deepEqual(await run.trace(), {
     format: FAKE_TRACE,
@@ -730,10 +694,7 @@ test('finishing again gives the latest result, which puts its outputs again', as
   assert.equal(readFileSync(path.join(caller, 'card.txt'), 'utf8'), 'first\n');
   // As if the run's agent were asked to do better: what it left since is
   // collected again.
-  writeFileSync(
-    backend.places(run.id.slice('rpc:'.length)).card as string,
-    'second\n',
-  );
+  writeFileSync(backend.places(run.id).card as string, 'second\n');
   assert.deepEqual(await run.finish(), {result: 1, ok: true, text: 'Done.'});
   assert.equal(readFileSync(path.join(caller, 'card.txt'), 'utf8'), 'second\n');
   // Without a project, the backend is told none.
@@ -804,26 +765,4 @@ test('the backend serving a call is the one its context gives, as by who calls',
   await clientOf(transport).run('greet', CALL, {cwd: caller});
   assert.equal(backends.get('ana')?.submitted.length, 0);
   assert.equal(backends.get('bo')?.submitted.length, 1);
-});
-
-test("the backend's place is $ARUN_RPC_SOCKET, and the path its calls go below $ARUN_RPC_PATH", () => {
-  assert.equal(defaultRpcPlace({}), undefined);
-  assert.equal(
-    defaultRpcPlace({ARUN_RPC_SOCKET: ' ', ARUN_RPC_PATH: '/a'}),
-    undefined,
-  );
-  assert.deepEqual(defaultRpcPlace({ARUN_RPC_SOCKET: '/run/backend.sock'}), {
-    socket: '/run/backend.sock',
-  });
-  assert.deepEqual(
-    defaultRpcPlace({ARUN_RPC_SOCKET: '/s.sock', ARUN_RPC_PATH: ' '}),
-    {socket: '/s.sock'},
-  );
-  assert.deepEqual(
-    defaultRpcPlace({
-      ARUN_RPC_SOCKET: '/s.sock',
-      ARUN_RPC_PATH: '/services/arun',
-    }),
-    {socket: '/s.sock', path: '/services/arun'},
-  );
 });

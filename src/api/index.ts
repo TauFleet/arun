@@ -1,11 +1,11 @@
 /**
- * `@sleepymug/arun/api`: arun's API as JSON and paths, which the client and
- * the backend share: an agent's description, a call and its paths, the
+ * `@sleepymug/arun`: arun's API as JSON and paths, which a client and
+ * a backend share: an agent's description, a call and its paths, the
  * placeholders of its args, the envelope, the job, the targets, the report, a
  * run's status and trace; and nothing of how a run's files travel
  * (docs/spec/protocol.md).
  */
-export {readAgent} from './agent.js';
+export {checkAgent, readAgent} from './agent.js';
 export {
   checkEnvelope,
   readCall,

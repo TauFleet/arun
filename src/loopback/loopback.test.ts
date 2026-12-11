@@ -10,7 +10,7 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 import {after, test} from 'node:test';
-import type {Adaptor} from '../client/adaptor.js';
+import type {Adaptor} from '../adaptor/adaptor.js';
 import type {Agent, Job, Status} from '../api/model.js';
 import {
   createLoopbackAdaptor,

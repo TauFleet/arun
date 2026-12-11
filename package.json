@@ -1,22 +1,19 @@
 {
   "name": "@sleepymug/arun",
   "version": "0.1.0",
-  "description": "arun: agents called with files and JSON. The client lists and describes the agents of a backend, checks a call of one where the caller is, and hands the run to an adaptor, which carries it to the backend and puts what comes back at the caller's paths; and what a backend needs to check what it is sent",
+  "description": "arun: agents called with files and JSON. Its API, as JSON and paths; the adaptor a client talks to a backend through, the rpc adaptor, over Connect, and the loopback adaptor; and what a backend needs to check what it is sent, and to move files",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
-  "bin": {
-    "arun": "dist/cli/main.js"
-  },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./api": {
       "types": "./dist/api/index.d.ts",
       "import": "./dist/api/index.js"
+    },
+    "./adaptor": {
+      "types": "./dist/adaptor/index.d.ts",
+      "import": "./dist/adaptor/index.js"
     },
     "./backend": {
       "types": "./dist/backend/index.d.ts",
@@ -30,23 +27,20 @@
       "types": "./dist/wire-tar/index.d.ts",
       "import": "./dist/wire-tar/index.js"
     },
-    "./adaptors": {
-      "types": "./dist/adaptors/index.d.ts",
-      "import": "./dist/adaptors/index.js"
+    "./loopback": {
+      "types": "./dist/loopback/index.d.ts",
+      "import": "./dist/loopback/index.js"
     },
     "./rpc": {
       "types": "./dist/rpc/index.d.ts",
       "import": "./dist/rpc/index.js"
     },
-    "./ARUN.md": "./ARUN.md",
-    "./cli": "./dist/cli/main.js",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "proto",
     "!dist/**/*.test.*",
-    "ARUN.md",
     "docs/spec",
     "docs/VOCAB.md"
   ],
@@ -68,11 +62,7 @@
     "@bufbuild/protobuf": "2.17.0",
     "@connectrpc/connect": "2.3.0",
     "@connectrpc/connect-node": "2.3.0",
-    "ajv": "^8.20.0",
-    "yaml": "^2.9.1"
-  },
-  "optionalDependencies": {
-    "@sleepymug/fleet-service-client": "^0.0.1"
+    "ajv": "^8.20.0"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.75.0",

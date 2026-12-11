@@ -22,5 +22,4 @@ agent did what it was asked is not the runtime's to judge: an agent that needs t
 how, in its description, its `out` files, and its final text.
 
 Run as a command, a runtime exits with 0 only when the run succeeded, and gives the caller what it
-gets on stdout: the `arun` command, as JSON, or, asked, the final text alone (see
-[The `arun` command](client.md#what-it-prints)).
+gets on stdout.

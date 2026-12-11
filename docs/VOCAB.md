@@ -1,7 +1,7 @@
 # Vocabulary
 
-The names arun gives things, and what each means. [ARUN.md](../ARUN.md), the
-[spec](spec/index.md) and the code use these, and no others.
+The names arun gives things, and what each means. The [spec](spec/index.md) and the code use these,
+and no others.
 
 ## An agent
 
@@ -40,12 +40,10 @@ The names arun gives things, and what each means. [ARUN.md](../ARUN.md), the
 
 | Name | What it is |
 |---|---|
-| **client** | What calls agents where the caller is, the `arun` command or the client SDK: it lists and describes a backend's agents, checks a call and its paths, and hands the run to an adaptor. |
-| **default client** | The client the `arun` command runs on, `defaultClient()`: the adaptors built into arun, and the one a verb goes through, as the environment and the config file say. |
-| **adaptor** | The part of the client that talks to one backend, given to it by name: it asks for the backend's agents, packages a run, carries it, checks what comes back, and puts the outputs at the targets. |
-| **rpc adaptor** | An adaptor built in: agents of a backend that serves `arun.v1` over Connect. |
-| **fleet adaptor** | An adaptor built in: the rpc adaptor, over the transport fleet gives to its service `arun`, which fleet finds, in a box of its or at its gateway's address. |
-| **loopback adaptor** | An adaptor built in: a backend of its own, in the client's process, running agents given to it as functions. |
+| **client** | What calls agents where the caller is, a command or an SDK: it lists and describes a backend's agents, checks a call and its paths, and hands the run to an adaptor. |
+| **adaptor** | The part of a client that talks to one backend: it asks for the backend's agents, packages a run, carries it, checks what comes back, and puts the outputs at the targets. |
+| **rpc adaptor** | arun's adaptor to a backend that serves `arun.v1` over Connect. |
+| **loopback adaptor** | arun's adaptor to a backend of its own, in the client's process, running agents given to it as functions, for tests. |
 | **transport** | What carries the rpc adaptor's calls to the backend, and their answers back: Connect's over a socket, a backend's routes in its process, or another, such as a gateway's. |
 | **backend** | What runs agents, wherever it is, and serves arun's API for them: its own, or, as a gateway, those of the backends behind it. |
 | **job** | A run as the client hands it to its adaptor: its agent's name, its envelope, and the paths of its inputs. |
@@ -56,8 +54,5 @@ The names arun gives things, and what each means. [ARUN.md](../ARUN.md), the
 | **agents**, **describe** | A backend's agents, the whole contract of them: every agent it runs, described; the agent of a name, described. |
 | **submit**, **status**, **result**, **trace**, **release**, **runs** | A run's life, the whole contract of a run, of an adaptor and its backend, none of which waits: hand it over; where it is; have its latest result put at the targets, as often as asked, refused till it has one; what its agent did so far; drop it, stopping it if it has not ended; every run the backend knows. |
 | **admit**, **place**, **collect** | What every backend does alike, with `@sleepymug/arun/backend`: check a call against its agent's description; check its files once placed, and expand its args; and give back the run's report, and where each output is. |
-| **finish** | The client's verb, a run's in the SDK, and the `arun` command's: its status, asked again, a longer pause each time, until it has ended, then its result; no adaptor or backend sees it. |
+| **finish** | A client's verb: a run's status, asked again, a longer pause each time, until it has ended, then its result; no adaptor or backend sees it. |
 | **content** | A file or a directory as a stream of entries, which the transfer helpers read, check and make: an input's, or an output's. |
-| **hydrate** | The client's verb: a run made again from its id alone, in any process, holding no targets. |
-| **pair** | How the `arun` command takes a call's declared files and top-level args: `name=value`, a path or a string, and `name:=json`, any JSON; the rest of a call it takes as JSON. |
-| **exec** | The `arun` command's verb: run a program, such as a script written for the task at hand, with `node`, its imports of `@sleepymug/arun` finding the command's own. |

@@ -85,8 +85,7 @@ the agent learns it from the backend: the args name places, once expanded (see
 ## Later results
 
 A run may be started, and its result asked for later, by whoever has its id, in the process that
-started it or another, as the `arun` command's `start` and `finish` do (see
-[Client](client.md)). What starts it needs what the agent reads: the call, but for the paths of its
+started it or another, as a client may (see [Protocol](protocol.md#a-runs-life)). What starts it needs what the agent reads: the call, but for the paths of its
 `out` files, which it may leave out. What asks for its result needs only where the outputs go, its
 **targets**: a path for each `out` or `replace` file whose output it wants, by the file's name,
 which need not be what the call gave. It puts the outputs it is given targets for, and no other,
