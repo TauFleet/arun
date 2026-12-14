@@ -1,6 +1,7 @@
 {
   "name": "@sleepymug/arun",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "arun: agents called with files and JSON. Its API, as JSON and paths; the adaptor a client talks to a backend through, the rpc adaptor, over Connect, and the loopback adaptor; the router, a backend in front of others; and what a backend needs to check what it is sent, and to move files",
   "type": "module",
   "engines": {
