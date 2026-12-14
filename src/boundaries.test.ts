@@ -9,7 +9,8 @@ import {fileURLToPath} from 'node:url';
  * API none; the adaptor, the backend's helpers and the transfer helpers the API
  * alone, none of them another, so that neither a client nor a backend knows how
  * files move; the tar codec the transfer helpers too; and the adaptors built
- * in, any of those, the rpc adaptor its generated code too.
+ * in, any of those, the rpc adaptor its generated code too; and the router
+ * the API and the rpc adaptor's.
  */
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   api: [],
@@ -19,6 +20,7 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   'wire-tar': ['api', 'transfer'],
   loopback: ['api', 'adaptor', 'backend', 'transfer', 'wire-tar'],
   rpc: ['api', 'adaptor', 'backend', 'transfer', 'wire-tar', 'gen'],
+  router: ['api', 'rpc'],
 };
 
 test('each module imports only what it may', () => {

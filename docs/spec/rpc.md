@@ -2,7 +2,7 @@
 
 The **rpc** adaptor carries a client's verbs to a backend that serves `arun.v1`, two Connect
 services, such as a gateway's that lists the agents of the backends behind it, and carries each run
-to the one that runs its agent. `createRpcAdaptor`, of `@sleepymug/arun/rpc`, makes it for a
+to the one that runs its agent, as a router does (see [The router](router.md)). `createRpcAdaptor`, of `@sleepymug/arun/rpc`, makes it for a
 client, over a **transport** the client gives.
 
 ## The service

@@ -1,7 +1,7 @@
 {
   "name": "@sleepymug/arun",
   "version": "0.1.0",
-  "description": "arun: agents called with files and JSON. Its API, as JSON and paths; the adaptor a client talks to a backend through, the rpc adaptor, over Connect, and the loopback adaptor; and what a backend needs to check what it is sent, and to move files",
+  "description": "arun: agents called with files and JSON. Its API, as JSON and paths; the adaptor a client talks to a backend through, the rpc adaptor, over Connect, and the loopback adaptor; the router, a backend in front of others; and what a backend needs to check what it is sent, and to move files",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -34,6 +34,10 @@
     "./rpc": {
       "types": "./dist/rpc/index.d.ts",
       "import": "./dist/rpc/index.js"
+    },
+    "./router": {
+      "types": "./dist/router/index.d.ts",
+      "import": "./dist/router/index.js"
     },
     "./package.json": "./package.json"
   },

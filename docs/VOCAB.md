@@ -46,6 +46,8 @@ and no others.
 | **loopback adaptor** | arun's adaptor to a backend of its own, in the client's process, running agents given to it as functions, for tests. |
 | **transport** | What carries the rpc adaptor's calls to the backend, and their answers back: Connect's over a socket, a backend's routes in its process, or another, such as a gateway's. |
 | **backend** | What runs agents, wherever it is, and serves arun's API for them: its own, or, as a gateway, those of the backends behind it. |
+| **router** | A backend in front of others, its upstreams, by name: their agents as one catalog, by name, and each run carried to its upstream, its id `<upstream>/<id>`. |
+| **upstream** | A backend a router is in front of, by its name, which prefixes the ids of its runs. |
 | **job** | A run as the client hands it to its adaptor: its agent's name, its envelope, and the paths of its inputs. |
 | **envelope** | A call, checked, without the caller's paths: each file's mode, base name and kind, and the args. |
 | **report** | How a run ended, and the kind of each output it gives back. |

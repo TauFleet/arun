@@ -28,5 +28,7 @@ puts what comes back at the caller's paths (see [Protocol](protocol.md)).
   - [Backend](backend.md): what a backend needs to check what it is sent, and what it sends back.
   - [The rpc adaptor](rpc.md): agents of a backend that serves `arun.v1` over Connect, and the
     transports that carry its calls.
+  - [The router](router.md): a backend in front of others, its upstreams, by name: their agents
+    as one catalog, and each run carried to the upstream it is for, its id `<upstream>/<id>`.
   - [Serialization](serialization.md): a run's call and result as tar archives, one way to carry
     them.

@@ -24,6 +24,7 @@ no client of its own. [tau](https://github.com/TauFleet/tau) is a client on it, 
 | `src/wire-tar` | `@sleepymug/arun/wire-tar` | Calls and results as tar archives, and the tar codec ([serialization.md](docs/spec/serialization.md)) |
 | `src/loopback` | `@sleepymug/arun/loopback` | The loopback adaptor, a backend in the same process running agents given as functions |
 | `src/rpc` | `@sleepymug/arun/rpc` | The rpc adaptor, agents of a backend that serves `arun.v1` over Connect, its transport, and the routes for such a backend ([rpc.md](docs/spec/rpc.md)) |
+| `src/router` | `@sleepymug/arun/router` | The router, a backend in front of named upstreams, each a backend that serves `arun.v1`: their agents as one catalog, and each run carried to its upstream ([router.md](docs/spec/router.md)) |
 
 ## Commands
 

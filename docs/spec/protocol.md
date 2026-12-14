@@ -18,7 +18,8 @@ arun runs agents as a service. The **runtime** this spec speaks of is two parts,
 - The **backend** runs the agents. Which agents it runs, how it makes them, and where and how each
   runs, the model, its tools and its isolation, are the backend's. A backend may be in front of
   others, as a gateway that lists the agents of several, and carries each run to the one that runs
-  its agent: to a client, it is one backend. What every backend does alike with what it is sent,
+  its agent: to a client, it is one backend, as `@sleepymug/arun/router` makes one (see
+  [The router](router.md)). What every backend does alike with what it is sent,
   `@sleepymug/arun/backend` does for it (see [Backend](backend.md)).
 
 What a runtime must do, the side that does it does: the client checks a call and its paths (see
@@ -207,6 +208,7 @@ it uses as arguments, never loading it by name:
 | `wire-tar` (`@sleepymug/arun/wire-tar`) | Calls and results as tar archives, and the tar codec | `api`, `transfer` |
 | `loopback` (`@sleepymug/arun/loopback`) | The loopback adaptor | any of the above |
 | `rpc` (`@sleepymug/arun/rpc`) | The rpc adaptor, its transport, the routes for a backend, and `arun.v1`, generated | any of the above |
+| `router` (`@sleepymug/arun/router`) | The router, a backend in front of named upstreams that serve `arun.v1` | `api`, `rpc` |
 
 Neither the API, the `Adaptor` nor the backend's helpers know how files move.
 
